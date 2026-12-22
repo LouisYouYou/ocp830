@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "0 22 * * *"   # 每天台灣時間 06:00
   workflow_dispatch:        # 也可在 GitHub 的 Actions 頁手動執行
+  push:                     # 程式碼更新時也重新出題部署
+    branches: [main]
+    paths-ignore: ["README.md", "start.bat", ".env.example"]
 
 concurrency:
   group: daily-exam
