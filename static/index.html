@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1Z0-830 Java SE 21 擬真測驗</title>
+<style>
+  :root { --bar:#1f3b57; --bar2:#2c5378; --accent:#0a66c2; --bg:#f4f6f8; --line:#d5dbe1; --ok:#1e7d32; --bad:#c62828; --mark:#e6a100; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","Microsoft JhengHei",Arial,sans-serif; background:var(--bg); color:#1b1f23; height:100vh; display:flex; flex-direction:column; }
+  header { background:var(--bar); color:#fff; display:flex; align-items:center; gap:24px; padding:10px 20px; font-size:15px; }
+  header .title { font-weight:600; flex:1; }
+  header .timer { font-variant-numeric:tabular-nums; background:var(--bar2); padding:4px 12px; border-radius:4px; }
+  header .timer.low { background:var(--bad); }
+  main { flex:1; overflow:auto; padding:24px; }
+  footer { background:var(--bar); padding:10px 20px; display:flex; gap:10px; align-items:center; }
+  footer .sp { flex:1; }
+  button { font:inherit; padding:8px 18px; border:1px solid #9fb3c8; background:#fff; color:#1f3b57; border-radius:4px; cursor:pointer; }
+  button:hover:not(:disabled) { background:#e8f0f8; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button.primary:hover { background:#0856a3; }
+  button:disabled { opacity:.45; cursor:default; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:6px; padding:28px 32px; max-width:1000px; margin:0 auto; }
+  h1 { font-size:24px; margin:0 0 12px; } h2 { font-size:19px; margin:24px 0 10px; }
+  .muted { color:#5a6772; font-size:14px; }
+  .hidden { display:none !important; }
+  .spinner { width:42px; height:42px; border:4px solid #cfd8e0; border-top-color:var(--accent); border-radius:50%; animation:spin 1s linear infinite; margin:20px auto; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .qhead { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:18px; }
+  .qnum { font-weight:600; font-size:17px; }
+  label.markbox { display:flex; align-items:center; gap:6px; cursor:pointer; user-select:none; }
+  .stem { font-size:16px; line-height:1.6; margin-bottom:14px; white-space:pre-wrap; }
+  pre.code { background:#f7f9fb; border:1px solid var(--line); border-left:4px solid var(--accent); padding:14px 16px; font:14px/1.5 Consolas,"Courier New",monospace; overflow:auto; white-space:pre; }
+  .opt { display:flex; gap:12px; align-items:flex-start; padding:11px 14px; border:1px solid var(--line); border-radius:5px; margin:8px 0; cursor:pointer; background:#fff; }
+  .opt:hover { background:#f1f6fb; }
+  .opt.sel { border-color:var(--accent); background:#e8f1fb; }
+  .opt .letter { font-weight:600; min-width:22px; }
+  .opt input { margin-top:4px; }
+  .opt.correct { border-color:var(--ok); background:#e8f5e9; }
+  .opt.wrong { border-color:var(--bad); background:#fdecea; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; margin:14px 0; }
+  .cell { border:1px solid var(--line); border-radius:4px; padding:8px 10px; background:#fff; cursor:pointer; font-size:14px; display:flex; justify-content:space-between; }
+  .cell.unanswered { background:#fff4f4; border-color:#f0b6b6; }
+  .cell .flag { color:var(--mark); font-weight:700; }
+  .score { font-size:44px; font-weight:700; margin:6px 0; }
+  .pass { color:var(--ok); } .fail { color:var(--bad); }
+  table { border-collapse:collapse; width:100%; font-size:14px; margin-top:8px; }
+  th, td { border-bottom:1px solid var(--line); text-align:left; padding:7px 8px; }
+  .bar { height:8px; background:#e3e8ed; border-radius:4px; overflow:hidden; min-width:120px; }
+  .bar > div { height:100%; background:var(--accent); }
+  .expl { background:#fffbe6; border:1px solid #f0dc8c; border-radius:5px; padding:12px 14px; margin-top:12px; line-height:1.65; white-space:pre-wrap; }
+  .badge { display:inline-block; font-size:12px; padding:2px 8px; border-radius:10px; background:#e8eef4; color:#1f3b57; margin-right:6px; }
+  .vbadge { font-size:12px; padding:2px 8px; border-radius:10px; margin-right:6px; }
+  .v-passed, .v-fixed { background:#e3f4e5; color:#1e7d32; }
+  .v-unverifiable, .v-skipped { background:#f1f1f1; color:#666; }
+  .note { background:#fff4e5; border:1px solid #f5c27a; padding:10px 14px; border-radius:5px; margin:12px 0; font-size:14px; }
+  ul.src { font-size:13px; padding-left:20px; } ul.src a { color:var(--accent); }
+  details summary { cursor:pointer; color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <div class="title">Oracle Java SE 21 Developer Professional (1Z0-830) · 擬真測驗</div>
+  <div id="hdrProgress" class="hidden"></div>
+  <div id="timer" class="timer hidden">--:--</div>
+</header>
+
+<main id="main">
+  <!-- 載入 -->
+  <section id="scrLoading" class="card" style="text-align:center">
+    <h1>正在準備今日題庫</h1>
+    <div class="spinner"></div>
+    <div id="loadMsg" class="muted">連線中…</div>
+    <p class="muted">系統每次啟動都會上網搜尋離今天最近的 1Z0-830 考點資訊，並據此生成 30 題原創擬真題（約需 1–3 分鐘）。</p>
+  </section>
+
+  <!-- 說明 -->
+  <section id="scrWelcome" class="card hidden">
+    <h1>考試說明</h1>
+    <div id="bankNote"></div>
+    <table>
+      <tr><th>題數</th><td id="wCount"></td></tr>
+      <tr><th>作答時間</th><td id="wTime"></td></tr>
+      <tr><th>及格分數</th><td>68%（比照官方）</td></tr>
+      <tr><th>題庫日期</th><td id="wDate"></td></tr>
+      <tr><th>出題模型</th><td id="wModel"></td></tr>
+      <tr><th>JDK 編譯驗證</th><td id="wVerify"></td></tr>
+      <tr><th>本次搜尋關鍵字</th><td id="wQueries"></td></tr>
+    </table>
+    <h2>作答規則（比照 Pearson VUE 考場）</h2>
+    <ul>
+      <li>題目為英文，與正式考試相同；詳解為繁體中文，考完才會顯示。</li>
+      <li>「Choose two / three」的題目需選滿指定數量，全對才給分（無部分分數）。</li>
+      <li>可勾選 <b>Mark for Review</b>，並在「Review」畫面跳回任一題。</li>
+      <li>時間到會自動交卷。</li>
+    </ul>
+    <details><summary>本次參考的最新網路資料來源</summary><div id="wSources"></div></details>
+    <p style="margin-top:24px"><label><input type="checkbox" id="agree"> 我了解題目為依最新考點原創的練習題，非官方真題。</label></p>
+    <button class="primary" id="btnStart" disabled>開始考試</button>
+  </section>
+
+  <!-- 作答 -->
+  <section id="scrExam" class="card hidden">
+    <div class="qhead">
+      <div class="qnum" id="qNum"></div>
+      <label class="markbox"><input type="checkbox" id="markChk"> Mark for Review</label>
+    </div>
+    <div class="stem" id="qStem"></div>
+    <pre class="code" id="qCode"></pre>
+    <div class="muted" id="qChoose"></div>
+    <div id="qOpts"></div>
+  </section>
+
+  <!-- 檢視 -->
+  <section id="scrReview" class="card hidden">
+    <h1>Review</h1>
+    <p class="muted">點選題號可返回作答。<span style="color:var(--mark)">★</span> = 已標記；紅底 = 未作答／選項數不足。</p>
+    <div class="grid" id="reviewGrid"></div>
+    <button id="btnRevMarked">檢視已標記題目</button>
+    <button id="btnRevUnans">檢視未作答題目</button>
+    <button class="primary" id="btnEnd2" style="float:right">交卷</button>
+  </section>
+
+  <!-- 成績 -->
+  <section id="scrResult" class="card hidden">
+    <h1>成績報告</h1>
+    <div class="score" id="rScore"></div>
+    <div id="rVerdict" style="font-size:18px;font-weight:600"></div>
+    <div class="muted" id="rMeta"></div>
+    <h2>各考試目標表現</h2>
+    <table id="rTable"></table>
+    <h2>逐題詳解</h2>
+    <label><input type="checkbox" id="onlyWrong"> 只顯示答錯的題目</label>
+    <div id="rDetail"></div>
+    <p style="margin-top:24px"><button class="primary" onclick="location.reload()">重新整理（再考一次）</button>
+    <span class="muted">如需全新題目，請重新啟動系統。</span></p>
+  </section>
+</main>
+
+<footer id="examBar" class="hidden">
+  <button id="btnPrev">◀ Previous</button>
+  <button id="btnNext">Next ▶</button>
+  <div class="sp"></div>
+  <button id="btnReview">Review</button>
+  <button id="btnEnd" class="primary">End Exam</button>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const L = i => String.fromCharCode(65 + i);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let bank, Q = [], ans = [], marked = [], cur = 0, endAt = 0, tick = null, startedAt = 0;
+
+function show(id) {
+  for (const s of document.querySelectorAll('main > section')) s.classList.add('hidden');
+  $(id).classList.remove('hidden');
+  const inExam = id === 'scrExam' || id === 'scrReview';
+  $('examBar').classList.toggle('hidden', !inExam);
+  $('timer').classList.toggle('hidden', !inExam);
+  $('hdrProgress').classList.toggle('hidden', !inExam);
+  $('main').scrollTop = 0;
+}
+
+async function poll() {
+  try {
+    const st = await (await fetch('/api/status')).json();
+    $('loadMsg').textContent = st.message || '準備中…';
+    if (st.stage === 'ready' || st.stage === 'fallback') return loadExam();
+  } catch { $('loadMsg').textContent = '無法連線到本機伺服器，請確認 server.py 正在執行。'; }
+  setTimeout(poll, 1500);
+}
+
+async function loadExam() {
+  bank = await (await fetch('/api/exam')).json();
+  Q = bank.questions;
+  ans = Q.map(() => []); marked = Q.map(() => false);
+  const mins = Math.round(Q.length * 2.4);   // 官方 50 題 / 120 分鐘
+  $('wCount').textContent = `${Q.length} 題（單選與複選）`;
+  $('wTime').textContent = `${mins} 分鐘（官方 50 題 120 分鐘，等比例換算）`;
+  $('wDate').textContent = `${bank.date}${bank.generated_at ? '（生成於 ' + bank.generated_at + '）' : ''}`;
+  const modeTxt = {live:'今日即時搜尋＋生成', cached:'快取題庫', seed:'內建示範題庫'}[bank.mode];
+  $('bankNote').innerHTML = `<span class="badge">${modeTxt}</span>` + (bank.note ? `<div class="note">${esc(bank.note)}</div>` : '');
+  $('wSources').innerHTML = bank.sources?.length
+    ? '<ul class="src">' + bank.sources.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a>${s.page_age ? ' <span class="muted">(' + esc(s.page_age) + ')</span>' : ''}</li>`).join('') + '</ul>'
+    : '<p class="muted">（本次無網路來源）</p>';
+  $('wModel').textContent = bank.model || '—';
+  const v = bank.verification;
+  $('wVerify').textContent = !v ? '—' : !v.jdk ? (v.note || '未驗證')
+    : `JDK ${v.jdk}：通過 ${v.passed} 題、修正後通過 ${v.fixed} 題、剔除 ${v.dropped} 題、概念題無法以程式驗證 ${v.unverifiable} 題`;
+  $('wQueries').textContent = bank.search_queries?.length ? bank.search_queries.join('；') : '—';
+  $('btnStart').dataset.mins = mins;
+  show('scrWelcome');
+}
+
+$('agree').onchange = e => $('btnStart').disabled = !e.target.checked;
+$('btnStart').onclick = () => {
+  startedAt = Date.now();
+  endAt = startedAt + (+$('btnStart').dataset.mins) * 60000;
+  tick = setInterval(updateTimer, 500); updateTimer();
+  window.onbeforeunload = () => true;
+  render(0);
+};
+
+function updateTimer() {
+  const left = Math.max(0, endAt - Date.now());
+  const m = Math.floor(left / 60000), s = Math.floor(left / 1000) % 60;
+  $('timer').textContent = `剩餘 ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  $('timer').classList.toggle('low', left < 5 * 60000);
+  if (left === 0) { alert('時間到，系統將自動交卷。'); finish(); }
+}
+
+function render(i) {
+  cur = i; const q = Q[i];
+  $('qNum').textContent = `Question ${i + 1} of ${Q.length}`;
+  $('hdrProgress').textContent = `已作答 ${ans.filter((a, k) => a.length === Q[k].choose).length} / ${Q.length}`;
+  $('markChk').checked = marked[i];
+  $('qStem').textContent = q.stem;
+  $('qCode').textContent = q.code; $('qCode').classList.toggle('hidden', !q.code);
+  $('qChoose').textContent = q.choose > 1 ? `(Choose ${['','one','two','three','four'][q.choose]}.)` : '';
+  const multi = q.choose > 1;
+  $('qOpts').innerHTML = q.options.map((o, k) => `
+    <label class="opt ${ans[i].includes(k) ? 'sel' : ''}">
+      <input type="${multi ? 'checkbox' : 'radio'}" name="opt" value="${k}" ${ans[i].includes(k) ? 'checked' : ''}>
+      <span class="letter">${L(k)}.</span><span>${esc(o)}</span></label>`).join('');
+  for (const inp of $('qOpts').querySelectorAll('input')) inp.onchange = () => pick(+inp.value, inp.checked);
+  $('btnPrev').disabled = i === 0;
+  $('btnNext').disabled = i === Q.length - 1;
+  show('scrExam');
+}
+
+function pick(k, checked) {
+  const q = Q[cur];
+  if (q.choose === 1) ans[cur] = [k];
+  else if (checked) {
+    if (ans[cur].length >= q.choose) { alert(`此題只能選 ${q.choose} 個選項，請先取消其他選項。`); return render(cur); }
+    ans[cur] = [...ans[cur], k];
+  } else ans[cur] = ans[cur].filter(x => x !== k);
+  render(cur);
+}
+
+$('markChk').onchange = e => { marked[cur] = e.target.checked; };
+$('btnPrev').onclick = () => cur > 0 && render(cur - 1);
+$('btnNext').onclick = () => cur < Q.length - 1 && render(cur + 1);
+$('btnReview').onclick = review;
+$('btnEnd').onclick = $('btnEnd2').onclick = () => {
+  const un = ans.filter((a, k) => a.length !== Q[k].choose).length;
+  if (confirm(un ? `還有 ${un} 題未完成作答，確定要交卷嗎？` : '確定要交卷嗎？交卷後無法修改答案。')) finish();
+};
+
+function review() {
+  $('reviewGrid').innerHTML = Q.map((q, k) => {
+    const done = ans[k].length === q.choose;
+    return `<div class="cell ${done ? '' : 'unanswered'}" data-k="${k}">
+      <span>Q${k + 1} ${done ? ans[k].map(L).join(',') : '未完成'}</span><span class="flag">${marked[k] ? '★' : ''}</span></div>`;
+  }).join('');
+  for (const c of $('reviewGrid').children) c.onclick = () => render(+c.dataset.k);
+  show('scrReview');
+}
+$('btnRevMarked').onclick = () => { const k = marked.indexOf(true); k < 0 ? alert('沒有標記的題目') : render(k); };
+$('btnRevUnans').onclick = () => { const k = ans.findIndex((a, i) => a.length !== Q[i].choose); k < 0 ? alert('全部已作答') : render(k); };
+
+function isRight(k) {
+  const a = [...ans[k]].sort(), b = [...Q[k].answer].sort();
+  return a.length === b.length && a.every((x, i) => x === b[i]);
+}
+
+function vBadge(q) {
+  const st = q.verify?.status;
+  const t = {passed: '✔ JDK 驗證通過', fixed: '✔ JDK 驗證（已修正）', unverifiable: '概念題・未以程式驗證', skipped: '未驗證'}[st];
+  return t ? `<span class="vbadge v-${st}">${t}</span>` : '';
+}
+function expectText(e) {
+  if (!e) return '';
+  return {output: '輸出 ' + e.value, compile_error: '編譯失敗', exception: '拋出 ' + e.value, none: '—'}[e.kind] || '';
+}
+
+function finish() {
+  clearInterval(tick); window.onbeforeunload = null;
+  const right = Q.map((_, k) => isRight(k));
+  const n = right.filter(Boolean).length, pct = Math.round(n / Q.length * 100);
+  const pass = pct >= 68;
+  $('rScore').innerHTML = `<span class="${pass ? 'pass' : 'fail'}">${pct}%</span>`;
+  $('rVerdict').innerHTML = pass ? '<span class="pass">PASS 通過</span>' : '<span class="fail">FAIL 未通過</span>（及格 68%）';
+  const used = Math.round((Date.now() - startedAt) / 60000);
+  $('rMeta').textContent = `答對 ${n} / ${Q.length} 題 · 用時 ${used} 分鐘 · 題庫 ${bank.date}`;
+  const by = {};
+  Q.forEach((q, k) => { (by[q.objective] ??= [0, 0]); by[q.objective][1]++; if (right[k]) by[q.objective][0]++; });
+  $('rTable').innerHTML = '<tr><th>考試目標</th><th>答對</th><th></th></tr>' +
+    Object.entries(by).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).map(([o, [r, t]]) =>
+      `<tr><td>${esc(o)}</td><td>${r}/${t}</td><td><div class="bar"><div style="width:${r / t * 100}%"></div></div></td></tr>`).join('');
+  const detail = () => {
+    const only = $('onlyWrong').checked;
+    $('rDetail').innerHTML = Q.map((q, k) => only && right[k] ? '' : `
+      <div style="border-top:1px solid var(--line);padding:18px 0">
+        <div><span class="badge">Q${k + 1}</span><span class="badge">${esc(q.objective)}</span>${vBadge(q)}
+          <b class="${right[k] ? 'pass' : 'fail'}">${right[k] ? '✔ 正確' : '✘ 錯誤'}</b>
+          <span class="muted">你的答案：${ans[k].length ? ans[k].map(L).join(', ') : '未作答'}　正確答案：${q.answer.map(L).join(', ')}</span></div>
+        <div class="stem" style="margin-top:10px">${esc(q.stem)}</div>
+        ${q.code ? `<pre class="code">${esc(q.code)}</pre>` : ''}
+        ${q.options.map((o, i) => `<div class="opt ${q.answer.includes(i) ? 'correct' : ans[k].includes(i) ? 'wrong' : ''}" style="cursor:default">
+          <span class="letter">${L(i)}.</span><span>${esc(o)}</span></div>`).join('')}
+        <div class="expl">💡 ${esc(q.explanation)}</div>
+        ${q.harness ? `<details style="margin-top:8px"><summary>查看 JDK 驗證程式（預期：${esc(expectText(q.expect))}）</summary><pre class="code">${esc(q.harness)}</pre></details>` : ''}
+      </div>`).join('');
+  };
+  $('onlyWrong').onchange = detail; detail();
+  show('scrResult');
+}
+
+poll();
+</script>
+</body>
+</html>

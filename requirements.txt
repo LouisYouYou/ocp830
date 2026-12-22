@@ -1,0 +1,3 @@
+google-genai>=2.33
+tavily-python
+pydantic

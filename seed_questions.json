@@ -1,0 +1,158 @@
+[
+  {
+    "objective": "Using Object-Oriented Concepts in Java",
+    "stem": "Given the code fragment, what is the result?",
+    "code": "record Point(int x, int y) {\n    Point {\n        if (x < 0) x = 0;\n    }\n}\n// in main:\nvar p = new Point(-5, 3);\nSystem.out.println(p.x() + \",\" + p.y());",
+    "choose": 1,
+    "options": ["0,3", "-5,3", "Compilation fails", "An exception is thrown at runtime"],
+    "answer": [0],
+    "explanation": "Compact constructor（緊湊建構子）裡的 x、y 是建構子參數，可以重新指派；欄位會在建構子結束「之後」才以參數值自動指派，所以 x 會變成 0，輸出 0,3。陷阱：在 compact constructor 裡寫 this.x = ... 才會編譯失敗。",
+    "difficulty": "medium"
+  },
+  {
+    "objective": "Controlling Program Flow",
+    "stem": "Given the code fragment, what is the result?",
+    "code": "sealed interface Shape permits Circle, Square {}\nrecord Circle(double r) implements Shape {}\nrecord Square(double s) implements Shape {}\n\nstatic String describe(Shape s) {\n    return switch (s) {\n        case Circle c when c.r() > 10 -> \"big circle\";\n        case Circle c -> \"circle\";\n        case Square sq -> \"square\";\n    };\n}\n// in main:\nSystem.out.println(describe(new Circle(5)));",
+    "choose": 1,
+    "options": ["big circle", "circle", "square", "Compilation fails because the switch has no default", "An exception is thrown at runtime"],
+    "answer": [1],
+    "explanation": "Shape 是 sealed 且只允許 Circle、Square，switch 已涵蓋所有子型別，因此是 exhaustive，不需要 default。r=5 不符合 guard（when c.r() > 10），落到 case Circle c，輸出 circle。",
+    "difficulty": "medium"
+  },
+  {
+    "objective": "Controlling Program Flow",
+    "stem": "Given the code fragment, what is the result?",
+    "code": "Object o = 42;\nString r = switch (o) {\n    case Integer i -> \"int\";\n    case Integer i when i > 40 -> \"big\";\n    default -> \"other\";\n};\nSystem.out.println(r);",
+    "choose": 1,
+    "options": ["int", "big", "other", "Compilation fails"],
+    "answer": [3],
+    "explanation": "無條件的 case Integer i 會「支配」（dominate）其後帶 guard 的 case Integer i when i > 40，後者永遠到不了，編譯器回報 dominated case label 錯誤。正確寫法是把帶 guard 的 case 放在前面。",
+    "difficulty": "hard"
+  },
+  {
+    "objective": "Handling Date, Time, Text, Numeric and Boolean Values",
+    "stem": "Given the code fragment, what is the result?",
+    "code": "String s = \"\"\"\n    Hello\\\n    World\n    \"\"\";\nSystem.out.print(s.length());",
+    "choose": 1,
+    "options": ["10", "11", "12", "16", "Compilation fails"],
+    "answer": [1],
+    "explanation": "Text block 中行尾的 \\ 是「行接續」跳脫，會取消該行的換行，所以內容是 HelloWorld 加上最後一行結尾的換行 \\n。結尾 \"\"\" 與內容縮排相同，共同縮排 4 格被移除。HelloWorld(10) + \\n(1) = 11。",
+    "difficulty": "hard"
+  },
+  {
+    "objective": "Managing Concurrent Code Execution",
+    "stem": "Which two statements are true about virtual threads in Java 21? (Choose two.)",
+    "code": "",
+    "choose": 2,
+    "options": [
+      "Thread.ofVirtual().start(task) creates and starts a virtual thread.",
+      "Virtual threads are always daemon threads.",
+      "Calling setPriority(Thread.MAX_PRIORITY) on a virtual thread raises its scheduling priority.",
+      "Executors.newVirtualThreadPerTaskExecutor() returns a fixed-size thread pool.",
+      "Virtual threads cannot execute synchronized blocks."
+    ],
+    "answer": [0, 1],
+    "explanation": "Thread.ofVirtual().start() 會建立並啟動虛擬執行緒；虛擬執行緒一律是 daemon（setDaemon(false) 會丟 IllegalArgumentException）。setPriority 對虛擬執行緒無效，優先權固定為 NORM_PRIORITY；newVirtualThreadPerTaskExecutor 是每個任務一條新虛擬執行緒，不是固定大小的池；虛擬執行緒可以使用 synchronized（Java 21 會 pin 到載體執行緒，但仍可執行）。",
+    "difficulty": "medium"
+  },
+  {
+    "objective": "Working with Streams and Lambda Expressions",
+    "stem": "Given the code fragment, what is the result?",
+    "code": "var list = List.of(1, 2, 3, 4, 5);\nint r = list.stream()\n            .filter(n -> n % 2 == 1)\n            .map(n -> n * n)\n            .reduce(0, Integer::sum);\nSystem.out.println(r);",
+    "choose": 1,
+    "options": ["9", "15", "35", "55", "Compilation fails"],
+    "answer": [2],
+    "explanation": "filter 留下奇數 1、3、5，map 平方得 1、9、25，reduce 從 0 開始加總 = 35。",
+    "difficulty": "medium"
+  },
+  {
+    "objective": "Working with Arrays and Collections",
+    "stem": "Given the code fragment, what is the result?",
+    "code": "List<String> list = new ArrayList<>(List.of(\"a\", \"b\", \"c\"));\nlist.addFirst(\"z\");\nSystem.out.println(list.reversed() + \" \" + list.getLast());",
+    "choose": 1,
+    "options": ["[c, b, a, z] c", "[c, b, a, z] z", "[z, a, b, c] c", "Compilation fails", "An UnsupportedOperationException is thrown"],
+    "answer": [0],
+    "explanation": "Java 21 的 SequencedCollection 為 List 新增 addFirst、getLast、reversed。加入後 list 為 [z, a, b, c]；reversed() 回傳反向「視圖」[c, b, a, z]，原 list 不變，getLast() 為 c。",
+    "difficulty": "medium"
+  },
+  {
+    "objective": "Handling Exceptions",
+    "stem": "Given the code fragment, what is the result?",
+    "code": "class Res implements AutoCloseable {\n    public void close() {\n        throw new IllegalStateException(\"close\");\n    }\n}\n// in main:\ntry (Res r = new Res()) {\n    throw new RuntimeException(\"body\");\n} catch (Exception e) {\n    System.out.println(e.getMessage() + \" \" + e.getSuppressed().length);\n}",
+    "choose": 1,
+    "options": ["body 0", "body 1", "close 0", "close 1", "Compilation fails"],
+    "answer": [1],
+    "explanation": "try 區塊先丟出 RuntimeException(\"body\")，接著自動呼叫 close() 又丟出 IllegalStateException，後者被加入主例外的 suppressed 清單。catch 到的是 body，suppressed 長度為 1。覆寫 close() 時不宣告 throws Exception 是合法的（可以縮小）。",
+    "difficulty": "medium"
+  },
+  {
+    "objective": "Handling Date, Time, Text, Numeric and Boolean Values",
+    "stem": "Given the code fragment, what is the result?",
+    "code": "LocalDate d = LocalDate.of(2024, 1, 31);\nSystem.out.println(d.plusMonths(1));",
+    "choose": 1,
+    "options": ["2024-02-29", "2024-03-02", "2024-02-31", "A DateTimeException is thrown"],
+    "answer": [0],
+    "explanation": "plusMonths 若目標月份沒有該日，會調整成該月最後一個有效日期。2024 是閏年，2 月最後一天是 29 日，結果 2024-02-29，不會丟例外。",
+    "difficulty": "medium"
+  },
+  {
+    "objective": "Working with Arrays and Collections",
+    "stem": "Given the code fragment, what is the result?",
+    "code": "List<Integer> nums = List.of(3, 1, 2);\nCollections.sort(nums);\nSystem.out.println(nums);",
+    "choose": 1,
+    "options": ["[1, 2, 3]", "[3, 1, 2]", "An UnsupportedOperationException is thrown", "Compilation fails"],
+    "answer": [2],
+    "explanation": "List.of() 建立的是不可變清單，任何修改操作（包含 sort）都會在執行期丟出 UnsupportedOperationException。編譯時型別是 List<Integer>，所以可以通過編譯。",
+    "difficulty": "medium"
+  },
+  {
+    "objective": "Implementing Localization",
+    "stem": "Given the code fragment, what is the result?",
+    "code": "var nf = NumberFormat.getCompactNumberInstance(\n        Locale.US, NumberFormat.Style.SHORT);\nSystem.out.println(nf.format(1_200_000));",
+    "choose": 1,
+    "options": ["1M", "1.2M", "1 million", "1,200,000"],
+    "answer": [0],
+    "explanation": "CompactNumberFormat 預設最大小數位數為 0，1,200,000 以 SHORT 樣式在 Locale.US 會四捨五入為 1M。若要 1.2M 需呼叫 setMaximumFractionDigits(1)；LONG 樣式才會輸出 1 million。",
+    "difficulty": "hard"
+  },
+  {
+    "objective": "Packaging and Deploying Java Code",
+    "stem": "Which module-info.java directive grants other modules deep reflective access to all types in a package at run time, without granting compile-time access to its public types?",
+    "code": "",
+    "choose": 1,
+    "options": ["exports com.example.model;", "opens com.example.model;", "requires transitive com.example.model;", "uses com.example.model.Service;", "provides com.example.model.Service with com.example.model.Impl;"],
+    "answer": [1],
+    "explanation": "opens 只開放執行期反射存取（含 private 成員），編譯期不可見；exports 則開放編譯期與執行期存取 public 型別。requires transitive 是相依傳遞，uses/provides 用於 ServiceLoader。",
+    "difficulty": "medium"
+  },
+  {
+    "objective": "Using Object-Oriented Concepts in Java",
+    "stem": "Given the method, what is printed when test(\"Java\") is called?",
+    "code": "static void test(Object o) {\n    if (!(o instanceof String s)) {\n        return;\n    }\n    System.out.println(s.length());\n}",
+    "choose": 1,
+    "options": ["4", "Nothing is printed", "Compilation fails because s is out of scope", "A ClassCastException is thrown"],
+    "answer": [0],
+    "explanation": "Pattern variable 採 flow scoping：當 if 條件為「非 instanceof」且分支一定 return 時，if 之後 s 確定已綁定，因此可使用。\"Java\".length() = 4。",
+    "difficulty": "hard"
+  },
+  {
+    "objective": "Controlling Program Flow",
+    "stem": "Given the code fragment, what is the result?",
+    "code": "int x = 3;\nString s = switch (x) {\n    case 1, 2 -> \"low\";\n    case 3 -> {\n        String t = \"mid\";\n        yield t.toUpperCase();\n    }\n    default -> \"high\";\n};\nSystem.out.println(s);",
+    "choose": 1,
+    "options": ["mid", "MID", "high", "Compilation fails because return must be used instead of yield"],
+    "answer": [1],
+    "explanation": "switch 表達式中箭頭後接區塊時，必須用 yield 產生值（不能用 return）。x=3 進入 case 3，yield \"MID\"。",
+    "difficulty": "medium"
+  },
+  {
+    "objective": "Using Object-Oriented Concepts in Java",
+    "stem": "Given the code fragment, what is the result?",
+    "code": "record Pair(Object a, Object b) {}\n// in main:\nObject o = new Pair(\"x\", 7);\nif (o instanceof Pair(String s, Integer i)) {\n    System.out.println(s + i);\n} else {\n    System.out.println(\"no\");\n}",
+    "choose": 1,
+    "options": ["x7", "no", "Compilation fails", "A ClassCastException is thrown"],
+    "answer": [0],
+    "explanation": "Record pattern（Java 21 正式功能）會解構 Pair，並對每個元件做型別比對：a 是 String、b 是 Integer（7 自動裝箱），全部符合，輸出 x7。若任一元件型別不符則整個 pattern 不符，走 else，而不是丟例外。",
+    "difficulty": "medium"
+  }
+]
