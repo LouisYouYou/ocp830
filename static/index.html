@@ -8,9 +8,26 @@
   :root { --bar:#1f3b57; --bar2:#2c5378; --accent:#0a66c2; --bg:#f4f6f8; --line:#d5dbe1; --ok:#1e7d32; --bad:#c62828; --mark:#e6a100; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:"Segoe UI","Microsoft JhengHei",Arial,sans-serif; background:var(--bg); color:#1b1f23; height:100vh; display:flex; flex-direction:column; }
-  header { background:var(--bar); color:#fff; display:flex; align-items:center; gap:24px; padding:10px 20px; font-size:15px; }
-  header .title { font-weight:600; flex:1; }
+  header { background:var(--bar); color:#fff; display:flex; align-items:center; flex-wrap:wrap; gap:12px 20px; padding:10px 20px; font-size:15px; }
+  header .title { font-weight:600; flex:1; min-width:220px; }
+  header .hdr-links { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  header .hdr-link { display:inline-flex; align-items:center; gap:5px; padding:4px 11px; border-radius:4px; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.08); color:#fff; text-decoration:none; font-size:13px; font-weight:500; white-space:nowrap; }
+  header .hdr-link:hover { background:rgba(255,255,255,.18); border-color:rgba(255,255,255,.5); }
   header .timer { font-variant-numeric:tabular-nums; background:var(--bar2); padding:4px 12px; border-radius:4px; }
+  .trilogy-box { margin-top:20px; padding:16px 18px; border:1px solid #c5d7ea; background:#f4f8fc; border-radius:6px; }
+  .trilogy-box h3 { margin:0 0 6px; font-size:16px; color:#1f3b57; }
+  .trilogy-box p { margin:0 0 12px; font-size:14px; color:#4b5a68; line-height:1.55; }
+  .trilogy-links { display:flex; gap:10px; flex-wrap:wrap; }
+  .trilogy-links a { display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:4px; border:1px solid #9fb3c8; background:#fff; color:#1f3b57; text-decoration:none; font-size:14px; font-weight:500; }
+  .trilogy-links a.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .trilogy-links a:hover { background:#e8f0f8; }
+  .trilogy-links a.primary:hover { background:#0856a3; }
+  @media (max-width:640px) {
+    header { padding:10px 14px; }
+    main { padding:14px; }
+    .card { padding:18px 16px; }
+    header .hdr-links { width:100%; }
+  }
   header .timer.low { background:var(--bad); }
   main { flex:1; overflow:auto; padding:24px; }
   footer { background:var(--bar); padding:10px 20px; display:flex; gap:10px; align-items:center; }
@@ -61,6 +78,10 @@
 <body>
 <header>
   <div class="title">Oracle Java SE 21 Developer Professional (1Z0-830) · 擬真測驗</div>
+  <nav id="hdrLinks" class="hdr-links" aria-label="Java 21 教學三部曲">
+    <a class="hdr-link" href="https://javaings.vercel.app/" target="_blank" rel="noopener noreferrer">📘 JAVA共學趣課程 ↗</a>
+    <a class="hdr-link" href="https://github.com/LouisYouYou/java21-visual-tutor/releases/tag/v2.2.0" target="_blank" rel="noopener noreferrer">🖥️ Visual Tutor v2.2.0 ↗</a>
+  </nav>
   <div id="hdrProgress" class="hidden"></div>
   <div id="timer" class="timer hidden">--:--</div>
 </header>
@@ -134,6 +155,14 @@
     <div id="rDetail"></div>
     <p style="margin-top:24px"><button class="primary" onclick="location.reload()">重新整理（再考一次）</button>
     <span class="muted">如需全新題目，請重新啟動系統。</span></p>
+    <div class="trilogy-box">
+      <h3>🔗 Java 21 教學三部曲：針對弱項回去補強</h3>
+      <p>剛才哪個考試目標比較不熟？直接回到課程網站重溫互動圖解與沙盒，或把容易混淆的題目程式碼貼進桌面端 Visual Tutor 做逐行與記憶體視覺化拆解。</p>
+      <div class="trilogy-links">
+        <a class="primary" href="https://javaings.vercel.app/" target="_blank" rel="noopener noreferrer">📘 回到 JAVA共學趣複習課程與沙盒 ↗</a>
+        <a href="https://github.com/LouisYouYou/java21-visual-tutor/releases/tag/v2.2.0" target="_blank" rel="noopener noreferrer">🖥️ 下載 Java21 Visual Tutor v2.2.0 ↗</a>
+      </div>
+    </div>
   </section>
 </main>
 
@@ -158,6 +187,7 @@ function show(id) {
   $('examBar').classList.toggle('hidden', !inExam);
   $('timer').classList.toggle('hidden', !inExam);
   $('hdrProgress').classList.toggle('hidden', !inExam);
+  $('hdrLinks').classList.toggle('hidden', inExam);
   $('main').scrollTop = 0;
 }
 
